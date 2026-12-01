@@ -28,7 +28,7 @@
         <!-- 상단 공통 헤더 -->
         <ui:header eyebrow="BizMate Dashboard" title="대시보드">
             <div class="header-actions">
-                <button type="button" class="business-button">우리 동네 카페</button>
+                <a href="${pageContext.request.contextPath}/settings/store" class="business-button"><c:out value="${requestScope.dashboardStore.name}" default="가게 정보 등록" /></a>
                 <button type="button" class="profile-button">김</button>
             </div>
         </ui:header>

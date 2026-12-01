@@ -19,6 +19,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.bizmate.dao.ExpenseDao;
 import com.bizmate.dao.SalesDao;
+import com.bizmate.dao.StoreDao;
 import com.bizmate.model.Expense;
 import com.bizmate.model.ProductSalesSummary;
 import com.bizmate.model.Sale;
@@ -29,6 +30,7 @@ public class DashboardServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final ExpenseDao expenseDao = new ExpenseDao();
     private final SalesDao salesDao = new SalesDao();
+    private final StoreDao storeDao = new StoreDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -46,6 +48,12 @@ public class DashboardServlet extends HttpServlet {
             expenses = expenseDao.findAll();
         } catch (SQLException e) {
             throw new ServletException("대시보드 지출을 조회하지 못했습니다.", e);
+        }
+
+        try {
+            request.setAttribute("dashboardStore", storeDao.find());
+        } catch (SQLException e) {
+            throw new ServletException("대시보드 가게 정보를 조회하지 못했습니다.", e);
         }
 
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul")); //한국 시간 기준 오늘 날짜

@@ -41,7 +41,7 @@
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="#" class="nav-item">
+            <a href="${pageContext.request.contextPath}/settings/store" class="nav-item ${param.activeMenu eq 'settings' ? 'is-active' : ''}">
                 <span class="nav-icon" aria-hidden="true"></span>
                 설정
             </a>

@@ -1,0 +1,44 @@
+.store-form {
+    display: grid;
+    gap: 18px;
+    max-width: 540px;
+}
+
+.store-form label {
+    display: grid;
+    gap: 6px;
+}
+
+.store-form input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+}
+
+.store-form button {
+    justify-self: start;
+    min-height: 44px;
+    border: 0;
+    cursor: pointer;
+}
+
+.store-success,
+.store-error {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+}
+
+.store-success {
+    background: #edf7f1;
+    color: var(--positive);
+}
+
+.store-error {
+    background: #fff4f4;
+    color: #982633;
+}
