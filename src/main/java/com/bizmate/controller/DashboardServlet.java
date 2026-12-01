@@ -16,8 +16,8 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 
+import com.bizmate.dao.ExpenseDao;
 import com.bizmate.dao.SalesDao;
 import com.bizmate.model.Expense;
 import com.bizmate.model.ProductSalesSummary;
@@ -27,10 +27,10 @@ import com.bizmate.model.Sale;
 public class DashboardServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
+    private final ExpenseDao expenseDao = new ExpenseDao();
     private final SalesDao salesDao = new SalesDao();
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -41,8 +41,12 @@ public class DashboardServlet extends HttpServlet {
             throw new ServletException("대시보드 매출을 조회하지 못했습니다.", e);
         }
 
-        HttpSession session = request.getSession();
-        List<Expense> expenses = (List<Expense>) session.getAttribute("expenses");
+        List<Expense> expenses;
+        try {
+            expenses = expenseDao.findAll();
+        } catch (SQLException e) {
+            throw new ServletException("대시보드 지출을 조회하지 못했습니다.", e);
+        }
 
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul")); //한국 시간 기준 오늘 날짜
 
@@ -55,11 +59,9 @@ public class DashboardServlet extends HttpServlet {
             }
         }
 
-        if (expenses != null) {
-            for (Expense expense : expenses) {
-                if (today.equals(expense.getExpenseDate())) {
-                    todayExpenseAmount += expense.getAmount();
-                }
+        for (Expense expense : expenses) {
+            if (today.equals(expense.getExpenseDate())) {
+                todayExpenseAmount += expense.getAmount();
             }
         }
 

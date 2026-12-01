@@ -1,6 +1,7 @@
 package com.bizmate.controller;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,16 +12,18 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.bizmate.dao.ExpenseDao;
 import com.bizmate.model.CsvUploadData;
 import com.bizmate.model.Expense;
 import com.bizmate.model.ExpenseCsvDraft;
 import com.bizmate.util.ExpenseCsvConverter;
 
-//전체 검사를 통과했을 때만 지출 목록에 추가
+//전체 검사를 통과했을 때만 지출을 저장
 @WebServlet("/expense/import")
 public class ExpenseImportServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
+    private final ExpenseDao expenseDao = new ExpenseDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -28,7 +31,6 @@ public class ExpenseImportServlet extends HttpServlet {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
 
@@ -87,30 +89,18 @@ public class ExpenseImportServlet extends HttpServlet {
                 }
             }
 
-            List<Expense> expenses = (List<Expense>) session.getAttribute("expenses");
-
-            if (expenses == null) {
-                expenses = new ArrayList<>();
-            }
-
             try {
-                long total = 0;
-
-                for (Expense expense : expenses) {
-                    total = Math.addExact(total, expense.getAmount());
+                expenseDao.insertAll(newExpenses);
+            } catch (SQLException e) {
+                if ("22003".equals(e.getSQLState())) {
+                    showImportError(request, response, draft, "누적 지출 금액이 처리 가능한 범위를 초과합니다.");
+                } else {
+                    log("지출 CSV 저장 실패", e);
+                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                    showImportError(request, response, draft, "지출을 저장하지 못했습니다. 다시 시도해 주세요.");
                 }
-
-                for (Expense expense : newExpenses) {
-                    total = Math.addExact(total, expense.getAmount());
-                }
-
-            } catch (ArithmeticException e) {
-                showImportError(request, response, draft, "누적 지출 금액이 처리 가능한 범위를 초과합니다.");
                 return;
             }
-
-            expenses.addAll(newExpenses);
-            session.setAttribute("expenses", expenses);
 
             session.removeAttribute("expenseCsvDraft");
             session.removeAttribute("expenseCsvUpload");

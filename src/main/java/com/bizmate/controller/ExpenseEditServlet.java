@@ -1,6 +1,7 @@
 package com.bizmate.controller;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -14,8 +15,8 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 
+import com.bizmate.dao.ExpenseDao;
 import com.bizmate.model.Expense;
 
 //수정 JSP에 지출 목록과 합계 전달
@@ -23,19 +24,17 @@ import com.bizmate.model.Expense;
 public class ExpenseEditServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
+    private final ExpenseDao expenseDao = new ExpenseDao();
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session = request.getSession();
-
-        List<Expense> expenses = (List<Expense>) session.getAttribute("expenses");
-
-        if (expenses == null) {
-            response.sendRedirect(request.getContextPath() + "/expense/list");
-            return;
+        List<Expense> expenses;
+        try {
+            expenses = expenseDao.findAll();
+        } catch (SQLException e) {
+            throw new ServletException("지출 목록을 조회하지 못했습니다.", e);
         }
 
         long totalExpenseAmount = 0;
@@ -50,31 +49,10 @@ public class ExpenseEditServlet extends HttpServlet {
         request.getRequestDispatcher("/views/expense/expense_edit.jsp").forward(request, response);
     }
     
-    //세션 목록에서 전달받은 ID와 같은 지출 찾기
-    private Expense findExpense(List<Expense> expenses, String expenseId) {
-        for (Expense expense : expenses) {
-            if (expense.getExpenseId().equals(expenseId)) {
-                return expense;
-            }
-        }
-
-        return null;
-    }
-    
     @Override
-    @SuppressWarnings("unchecked")
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
-
-        HttpSession session = request.getSession(false);
-
-        if (session == null || session.getAttribute("expenses") == null) {
-            response.sendRedirect(request.getContextPath() + "/expense/list");
-            return;
-        }
-
-        List<Expense> expenses = (List<Expense>) session.getAttribute("expenses");
 
         String[] expenseIds = getValues(request, "expenseId");
         String[] expenseDates = getValues(request, "expenseDate");
@@ -92,20 +70,12 @@ public class ExpenseEditServlet extends HttpServlet {
             return;
         }
 
-        List<Expense> targets = new ArrayList<>();
-        List<Expense> deleteTargets = new ArrayList<>();
+        List<Expense> updatedExpenses = new ArrayList<>();
         Set<String> checkedIds = new HashSet<>();
 
         for (int i = 0; i < count; i++) {
             if (!checkedIds.add(expenseIds[i])) {
                 showEditError(request, response, "같은 지출이 중복 전송되었습니다.");
-                return;
-            }
-
-            Expense target = findExpense(expenses, expenseIds[i]);
-
-            if (target == null) {
-                showEditError(request, response, "목록에 없는 지출입니다. 수정 화면을 다시 열어 주세요.");
                 return;
             }
 
@@ -117,54 +87,28 @@ public class ExpenseEditServlet extends HttpServlet {
                 return;
             }
 
-            targets.add(target);
+            updatedExpenses.add(new Expense(expenseIds[i], LocalDate.parse(expenseDates[i].trim()), categories[i], descriptions[i].trim(), Long.parseLong(amounts[i]), null));
         }
 
-        //합계 검사 전에 삭제 대상 검사
         for (String expenseId : deletedExpenseIds) {
             if (!checkedIds.add(expenseId)) {
                 showEditError(request, response, "수정 또는 삭제 대상 지출 ID가 중복되었습니다.");
                 return;
             }
-
-            Expense target = findExpense(expenses, expenseId);
-
-            if (target == null) {
-                showEditError(request, response, "삭제할 지출이 없습니다. 수정 화면을 다시 열어 주세요.");
-                return;
-            }
-
-            deleteTargets.add(target);
         }
-        
+
         try {
-            long total = 0;
-
-            for (Expense expense : expenses) {
-                if (!checkedIds.contains(expense.getExpenseId())) {
-                    total = Math.addExact(total, expense.getAmount());
-                }
+            expenseDao.saveChanges(updatedExpenses, deletedExpenseIds);
+        } catch (SQLException e) {
+            if ("22003".equals(e.getSQLState())) {
+                showEditError(request, response, "누적 지출 금액이 처리 가능한 범위를 초과합니다.");
+            } else {
+                log("지출 수정 및 삭제 실패", e);
+                showEditError(request, response, "지출을 저장하지 못했습니다. 다시 시도해 주세요.");
             }
-
-            for (String amount : amounts) {
-                total = Math.addExact(total, Long.parseLong(amount));
-            }
-        } catch (ArithmeticException e) {
-            showEditError(request, response,
-                    "누적 지출 금액이 처리 가능한 범위를 초과합니다.");
             return;
         }
 
-        for (int i = 0; i < count; i++) {
-            Expense target = targets.get(i);
-
-            target.setExpenseDate(LocalDate.parse(expenseDates[i].trim()));
-            target.setCategory(categories[i]);
-            target.setDescription(descriptions[i].trim());
-            target.setAmount(Long.parseLong(amounts[i]));
-        }
-        
-        expenses.removeAll(deleteTargets);
         response.sendRedirect(request.getContextPath() + "/expense/list");
     }
 

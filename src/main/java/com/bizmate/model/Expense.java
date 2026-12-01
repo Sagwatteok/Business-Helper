@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public class Expense {
-    private String expenseId = UUID.randomUUID().toString();
+    private final String expenseId;
     private LocalDate expenseDate;
     private String category;
     private String description;
@@ -12,10 +12,16 @@ public class Expense {
     private String memo;
 
     public Expense() {
+        this(null, null, null, 0, null);
     }
 
     public Expense(LocalDate expenseDate, String category,
                    String description, long amount, String memo) {
+        this(UUID.randomUUID().toString(), expenseDate, category, description, amount, memo);
+    }
+
+    public Expense(String expenseId, LocalDate expenseDate, String category, String description, long amount, String memo) {
+        this.expenseId = expenseId;
         this.expenseDate = expenseDate;
         this.category = category;
         this.description = description;
