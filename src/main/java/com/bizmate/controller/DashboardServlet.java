@@ -1,6 +1,7 @@
 package com.bizmate.controller;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -17,6 +18,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.bizmate.dao.SalesDao;
 import com.bizmate.model.Expense;
 import com.bizmate.model.ProductSalesSummary;
 import com.bizmate.model.Sale;
@@ -25,16 +27,21 @@ import com.bizmate.model.Sale;
 public class DashboardServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
+    private final SalesDao salesDao = new SalesDao();
 
     @Override
     @SuppressWarnings("unchecked")
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        List<Sale> sales;
+        try {
+            sales = salesDao.findAll();
+        } catch (SQLException e) {
+            throw new ServletException("대시보드 매출을 조회하지 못했습니다.", e);
+        }
+
         HttpSession session = request.getSession();
-
-        List<Sale> sales = (List<Sale>) session.getAttribute("sales");
-
         List<Expense> expenses = (List<Expense>) session.getAttribute("expenses");
 
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul")); //한국 시간 기준 오늘 날짜
@@ -42,11 +49,9 @@ public class DashboardServlet extends HttpServlet {
         long todaySalesAmount = 0;
         long todayExpenseAmount = 0;
 
-        if (sales != null) {
-            for (Sale sale : sales) {
-                if (today.equals(sale.getSaleDate().toLocalDate())) {
-                    todaySalesAmount += sale.getAmount();
-                }
+        for (Sale sale : sales) {
+            if (today.equals(sale.getSaleDate().toLocalDate())) {
+                todaySalesAmount += sale.getAmount();
             }
         }
 
@@ -91,13 +96,11 @@ public class DashboardServlet extends HttpServlet {
         DateTimeFormatter labelFormatter = DateTimeFormatter.ofPattern("MM/dd");
         Map<LocalDate, Long> dailySales = new HashMap<>();
 
-        if (sales != null) {
-            for (Sale sale : sales) {
-                LocalDate saleDate = sale.getSaleDate().toLocalDate();
+        for (Sale sale : sales) {
+            LocalDate saleDate = sale.getSaleDate().toLocalDate();
 
-                if (!saleDate.isBefore(salesStartDate) && !saleDate.isAfter(today)) {
-                    dailySales.put(saleDate, dailySales.getOrDefault(saleDate, 0L) + sale.getAmount());
-                }
+            if (!saleDate.isBefore(salesStartDate) && !saleDate.isAfter(today)) {
+                dailySales.put(saleDate, dailySales.getOrDefault(saleDate, 0L) + sale.getAmount());
             }
         }
 
@@ -138,25 +141,23 @@ public class DashboardServlet extends HttpServlet {
 
         Map<String, ProductSalesSummary> productSummaries = new HashMap<>();
 
-        if (sales != null) {
-            for (Sale sale : sales) {
-                LocalDate saleDate = sale.getSaleDate().toLocalDate();
+        for (Sale sale : sales) {
+            LocalDate saleDate = sale.getSaleDate().toLocalDate();
 
-                if (saleDate.isBefore(topProductsStartDate) || saleDate.isAfter(today)) {
-                    continue;
-                }
-
-                String productName = sale.getProductName();
-                ProductSalesSummary summary = productSummaries.get(productName);
-
-                if (summary == null) {
-                    summary = new ProductSalesSummary(productName, 0, 0);
-                    productSummaries.put(productName, summary);
-                }
-
-                summary.setTotalQuantity(summary.getTotalQuantity() + sale.getQuantity());
-                summary.setTotalAmount(summary.getTotalAmount() + sale.getAmount());
+            if (saleDate.isBefore(topProductsStartDate) || saleDate.isAfter(today)) {
+                continue;
             }
+
+            String productName = sale.getProductName();
+            ProductSalesSummary summary = productSummaries.get(productName);
+
+            if (summary == null) {
+                summary = new ProductSalesSummary(productName, 0, 0);
+                productSummaries.put(productName, summary);
+            }
+
+            summary.setTotalQuantity(summary.getTotalQuantity() + sale.getQuantity());
+            summary.setTotalAmount(summary.getTotalAmount() + sale.getAmount());
         }
 
         List<ProductSalesSummary> topProducts = new ArrayList<>(productSummaries.values());
