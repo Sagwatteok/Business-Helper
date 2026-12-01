@@ -29,7 +29,7 @@
                 상품 관리
             </a>
 
-            <a href="#" class="nav-item">
+            <a href="${pageContext.request.contextPath}/report" class="nav-item ${param.activeMenu eq 'report' ? 'is-active' : ''}">
                 <span class="nav-icon" aria-hidden="true"></span>
                 분석 리포트
             </a>

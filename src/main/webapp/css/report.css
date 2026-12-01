@@ -1,0 +1,71 @@
+.report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.report-filter label {
+    display: grid;
+    gap: 6px;
+}
+
+.report-filter input {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+.report-filter button {
+    min-height: 44px;
+    border: 0;
+    cursor: pointer;
+}
+
+.report-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.report-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.report-card {
+    min-width: 0;
+    margin-top: 0;
+    overflow-x: auto;
+}
+
+.report-card h2 {
+    margin-bottom: 0;
+}
+
+.report-table {
+    margin-top: 12px;
+}
+
+.report-table .report-number {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-empty {
+    margin: 16px 0 0;
+    color: var(--text-muted);
+}
+
+.report-error {
+    padding: 12px 16px;
+    border: 1px solid #edc3c7;
+    border-radius: 8px;
+    background: #fff4f4;
+    color: #982633;
+}
