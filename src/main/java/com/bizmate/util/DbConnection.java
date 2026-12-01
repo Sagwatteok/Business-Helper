@@ -7,11 +7,7 @@ import java.sql.SQLException;
 //JDBC 연결하는 역할
 public class DbConnection {
     public static Connection getConnection() throws SQLException {
-        String password = System.getenv("BIZMATE_DB_PASSWORD");
-
-        if (password == null) {
-            throw new SQLException("BIZMATE_DB_PASSWORD 환경 변수를 설정해 주세요.");
-        }
+        String password = System.getenv().getOrDefault("BIZMATE_DB_PASSWORD", "");
 
         try {
             Class.forName("org.h2.Driver");
