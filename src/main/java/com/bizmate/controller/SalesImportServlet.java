@@ -1,6 +1,7 @@
 package com.bizmate.controller;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.bizmate.dao.SalesDao;
 import com.bizmate.model.CsvUploadData;
 import com.bizmate.model.Sale;
 import com.bizmate.model.SalesCsvDraft;
@@ -20,6 +22,7 @@ import com.bizmate.util.SalesCsvConverter;
 public class SalesImportServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
+    private final SalesDao salesDao = new SalesDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -27,7 +30,6 @@ public class SalesImportServlet extends HttpServlet {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
 
@@ -90,30 +92,18 @@ public class SalesImportServlet extends HttpServlet {
                 }
             }
 
-            List<Sale> sales = (List<Sale>) session.getAttribute("sales");
-
-            if (sales == null) {
-                sales = new ArrayList<>();
-            }
-
             try {
-                long total = 0;
-
-                for (Sale sale : sales) {
-                    total = Math.addExact(total, sale.getAmount());
+                salesDao.insertAll(newSales);
+            } catch (SQLException e) {
+                if ("22003".equals(e.getSQLState())) {
+                    showImportError(request, response, draft, "누적 매출 금액이 처리 가능한 범위를 초과합니다.");
+                } else {
+                    log("매출 CSV 저장 실패", e);
+                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                    showImportError(request, response, draft, "매출을 저장하지 못했습니다. 다시 시도해 주세요.");
                 }
-
-                for (Sale sale : newSales) {
-                    total = Math.addExact(total, sale.getAmount());
-                }
-
-            } catch (ArithmeticException e) {
-                showImportError(request, response, draft, "누적 매출 금액이 처리 가능한 범위를 초과합니다.");
                 return;
             }
-
-            sales.addAll(newSales);
-            session.setAttribute("sales", sales);
 
             session.removeAttribute("salesCsvDraft");
             session.removeAttribute("salesCsvUpload");
