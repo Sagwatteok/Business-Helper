@@ -34,16 +34,9 @@
                 분석 리포트
             </a>
 
-            <a href="#" class="nav-item">
-                <span class="nav-icon" aria-hidden="true"></span>
-                AI 경영 코칭
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
             <a href="${pageContext.request.contextPath}/settings/store" class="nav-item ${param.activeMenu eq 'settings' ? 'is-active' : ''}">
                 <span class="nav-icon" aria-hidden="true"></span>
                 설정
             </a>
-        </div>
+        </nav>
     </aside>

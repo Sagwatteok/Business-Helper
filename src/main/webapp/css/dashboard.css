@@ -71,10 +71,6 @@ button {
     gap: 6px;
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-}
-
 .nav-item {
     display: flex;
     align-items: center;
@@ -385,66 +381,4 @@ h1 {
 .rank-first {
     background: #EAF4FA;
     color: var(--primary-dark);
-}
-
-.ai-insight-card {
-    display: flex;
-    gap: 18px;
-    margin-top: 24px;
-    padding: 24px;
-    border: 1px solid #CFE3EF;
-    border-radius: 14px;
-    background: #F0F8FC;
-}
-
-.insight-icon {
-    display: grid;
-    flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--primary);
-    color: white;
-    font-size: 22px;
-}
-
-.insight-content {
-    min-width: 0;
-}
-
-.insight-eyebrow {
-    margin-bottom: 6px;
-    color: var(--primary-dark);
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.insight-content h2 {
-    margin-bottom: 14px;
-    font-size: 22px;
-}
-
-.insight-message {
-    margin-bottom: 8px;
-    color: var(--text);
-    font-size: 13px;
-    font-family: var(--default-font);
-}
-
-.insight-recommendation {
-    margin-bottom: 18px;
-    color: var(--text-muted);
-    font-size: 12px;
-    font-family: var(--default-font);
-}
-
-.insight-link {
-    color: var(--primary-dark);
-    font-size: 15px;
-    font-weight: 700;
-}
-
-.insight-link:hover {
-    text-decoration: underline;
 }
