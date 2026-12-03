@@ -33,7 +33,6 @@
 
 .report-breakdown {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
     gap: 16px;
     margin-top: 24px;
 }
@@ -46,6 +45,20 @@
 
 .report-card h2 {
     margin-bottom: 0;
+}
+
+.report-period-note,
+.report-section-note,
+.report-muted {
+    color: var(--text-muted);
+}
+
+.report-period-note {
+    margin-bottom: 12px;
+}
+
+.report-section-note {
+    margin: 8px 0 0;
 }
 
 .report-table {
