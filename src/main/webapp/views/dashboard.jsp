@@ -29,7 +29,6 @@
         <ui:header eyebrow="BizMate Dashboard" title="대시보드">
             <div class="header-actions">
                 <a href="${pageContext.request.contextPath}/settings/store" class="business-button"><c:out value="${requestScope.dashboardStore.name}" default="가게 정보 등록" /></a>
-                <button type="button" class="profile-button">김</button>
             </div>
         </ui:header>
 
@@ -74,9 +73,9 @@
                 </article>
 
                 <article class="metric-card">
-                    <p class="metric-label">주문 수</p>
-                    <strong class="metric-value">—</strong>
-                    <p class="metric-description">집계 연결 예정</p>
+                    <p class="metric-label">오늘 주문 수</p>
+                    <strong class="metric-value"><fmt:formatNumber value="${requestScope.todayOrderCount}" pattern="#,##0" />건</strong>
+                    <p class="metric-description">주문 경로와 번호 기준, 번호가 없으면 매출 행별 집계</p>
                 </article>
             </section>
 
@@ -132,7 +131,7 @@
                             <option value="yearly" ${requestScope.topProductsPeriod == 'yearly' ? 'selected' : ''}>연간</option>
                         </select>
                         <noscript><button type="submit" class="period-button">조회</button></noscript>
-                        <a href="#" class="text-link">전체 상품 보기</a>
+                        <a href="${pageContext.request.contextPath}/report" class="text-link">전체 상품 보기</a>
                     </form>
                 </div>
 

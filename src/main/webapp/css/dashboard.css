@@ -131,26 +131,12 @@ h1 {
     gap: 12px;
 }
 
-.business-button,
-.profile-button {
-    border: 1px solid var(--border);
-    background: white;
-    cursor: pointer;
-}
-
 .business-button {
     padding: 10px 14px;
+    border: 1px solid var(--border);
     border-radius: 8px;
+    background: white;
     color: var(--text);
-}
-
-.profile-button {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--primary);
-    color: white;
-    font-weight: 700;
 }
 
 .main-content {

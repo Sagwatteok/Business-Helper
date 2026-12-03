@@ -8,8 +8,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -60,10 +62,18 @@ public class DashboardServlet extends HttpServlet {
 
         long todaySalesAmount = 0;
         long todayExpenseAmount = 0;
+        long ordersWithoutNumber = 0;
+        Set<List<String>> numberedOrders = new HashSet<>();
 
         for (Sale sale : sales) {
             if (today.equals(sale.getSaleDate().toLocalDate())) {
                 todaySalesAmount += sale.getAmount();
+                String orderNo = sale.getOrderNo().trim();
+                if (orderNo.isEmpty()) {
+                    ordersWithoutNumber++;
+                } else {
+                    numberedOrders.add(List.of(sale.getOrderChannel().trim(), orderNo));
+                }
             }
         }
 
@@ -186,6 +196,7 @@ public class DashboardServlet extends HttpServlet {
         request.setAttribute("todaySalesAmount", todaySalesAmount);
         request.setAttribute("todayExpenseAmount", todayExpenseAmount);
         request.setAttribute("todayBalance", todayBalance);
+        request.setAttribute("todayOrderCount", numberedOrders.size() + ordersWithoutNumber);
         request.setAttribute("salesPeriod", salesPeriod);
         request.setAttribute("salesPeriodLabel", salesPeriodLabel);
         request.setAttribute("salesStartDate", salesStartDate);
