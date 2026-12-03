@@ -72,6 +72,7 @@
                             <th scope="col">수량</th>
                             <th scope="col" id="sales-amount-heading">품목 합계</th>
                             <th scope="col" class="sales-line-total" hidden>품목 합계</th>
+                            <th scope="col">주문번호</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -92,6 +93,7 @@
                                     <c:out value="${row[requestScope.csvMapping.amountColumn]}" />
                                 </td>
                                 <td class="sales-line-total" hidden></td>
+                                <td><c:out value="${requestScope.csvMapping.orderNoColumn ge 0 and not empty row[requestScope.csvMapping.orderNoColumn] ? row[requestScope.csvMapping.orderNoColumn] : '-'}" /></td>
                             </tr>
                         </c:forEach>
                         </tbody>

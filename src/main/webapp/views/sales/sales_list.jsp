@@ -51,6 +51,7 @@
                             <th scope="col">상품명</th>
                             <th scope="col">수량</th>
                             <th scope="col">품목 합계</th>
+                            <th scope="col">주문번호</th>
                             <th scope="col">주문 경로</th>
                         </tr>
                         </thead>
@@ -70,6 +71,7 @@
                                 <td class="sales-amount">
                                     ₩ <fmt:formatNumber value="${sale.amount}" pattern="#,##0" />
                                 </td>
+                                <td><c:out value="${empty sale.orderNo ? '-' : sale.orderNo}" /></td>
                                 <td>
                                     <c:out value="${sale.orderChannel}" />
                                 </td>
@@ -78,7 +80,7 @@
 
                         <c:if test="${empty requestScope.sales}">
                             <tr>
-                                <td colspan="5">등록된 매출이 없습니다.</td>
+                                <td colspan="6">등록된 매출이 없습니다.</td>
                             </tr>
                         </c:if>
                         </tbody>
